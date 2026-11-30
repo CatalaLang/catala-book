@@ -120,6 +120,10 @@ fermer les blocs de code Catala est très stricte et doit être strictement resp
 `#`. Les commentaires seront ignorés par le compilateur à l'exécution mais tissés dans
 la documentation comme des spécifications juridiques en mode texte libre.
 
+Les lignes commençant par `##` sont différentes: elles forment du _texte de
+documentation_, qui documente la déclaration qui le suit et est conservé par le
+compilateur. Voir [l'attribut `#[doc]`](./5-8-1-attributes.md#doc-or-).
+
 ### Mots-clés réservés
 
 Certains mots sont réservés en Catala pour les mots-clés et ne peuvent donc pas être
