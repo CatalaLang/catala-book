@@ -61,7 +61,8 @@ rendre les grands entiers plus lisibles.
 | `-` | entier | | entier | Négation entière |
 | `*` | entier | entier | entier | Multiplication entière |
 | `/` | entier | entier | décimal | Division rationnelle |
-| `entier de` | décimal, argent | | entier | Conversion (arrondi au plus proche) |
+| `entier de` | décimal | | entier | Troncature vers zéro |
+| `entier de` | argent | | entier | Arrondi à l'unité la plus proche (la moitié s'éloignant de zéro) |
 
 Voir aussi le [module `Entier` de la bibliothèque standard](./5-7-standard-library.md#module-entier) pour
 plus d'opérations.
@@ -110,9 +111,16 @@ symbole monétaire, comme `12,36 €` ou `-871 84,1 €`.
 | `+` | argent | argent | argent | Addition monétaire |
 | `-` | argent | argent | argent | Soustraction monétaire |
 | `-` | argent | | argent | Négation monétaire |
+| `*` | argent | entier | argent | Multiplication |
+| `*` | argent | décimal | argent | Multiplication, arrondie au centime le plus proche (la moitié s'éloignant de zéro) |
+| `/` | argent | entier | argent | Division, arrondie au centime le plus proche (la moitié s'éloignant de zéro) |
+| `/` | argent | décimal | argent | Division, arrondie au centime le plus proche (la moitié s'éloignant de zéro) |
 | `/` | argent | argent | décimal | Division rationnelle |
 | `arrondi de` | argent | | argent | Arrondi à l'unité la plus proche |
 | `argent de` | entier, décimal | | argent | Conversion (arrondi au centime le plus proche) |
+
+Les opérandes de `*` peuvent être donnés dans les deux ordres (`3 * 10 €`, `10% * 600 €`).
+Par exemple, `0,05 € * 50% = 0,03 €`, `-0,05 € * 50% = -0,03 €` et `10 € / 3 = 3,33 €`.
 
 Voir aussi le [module `Argent` de la bibliothèque standard](./5-7-standard-library.md#module-argent) pour
 plus d'opérations.
@@ -215,11 +223,11 @@ La conversion entre les types de base est explicite ; la syntaxe est `<nom du ty
 
 | Type de l'argument | Type du résultat | Sémantique |
 |---|---|---|
-| décimal | entier | Troncature |
+| décimal | entier | Troncature vers zéro |
 | entier | décimal | Valeur conservée |
 | décimal | argent | Arrondi au centime le plus proche |
 | argent | décimal | Valeur conservée |
-| argent | entier | Troncature à l'unité la plus proche |
+| argent | entier | Arrondi à l'unité la plus proche (la moitié s'éloignant de zéro) |
 | entier | argent | Valeur conservée |
 
 ## Types déclarés par l'utilisateur

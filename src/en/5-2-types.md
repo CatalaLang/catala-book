@@ -58,7 +58,8 @@ more readable.
 | `-`          | integer                |                         | integer        | Integer negation           |
 | `*`          | integer                | integer                 | integer        | Integer multiplication     |
 | `/`          | integer                | integer                 | decimal        | Rational division          |
-| `integer of` | decimal, money         |                         | integer        | Casting (round to nearest) |
+| `integer of` | decimal                |                         | integer        | Truncation towards zero    |
+| `integer of` | money                  |                         | integer        | Round to nearest unit (half away from zero) |
 
 See also the [`Integer` module of the standard library](./5-7-standard-library.md#module-integer) for
 more operations.
@@ -107,9 +108,16 @@ symbol, like `$12.36` or `-$871,84.1`.
 | `+`        | money                  | money                   | money          | Money addition                  |
 | `-`        | money                  | money                   | money          | Money subtraction               |
 | `-`        | money                  |                         | money          | Money negation                  |
+| `*`        | money                  | integer                 | money          | Multiplication                  |
+| `*`        | money                  | decimal                 | money          | Multiplication, rounded to the nearest cent (half away from zero) |
+| `/`        | money                  | integer                 | money          | Division, rounded to the nearest cent (half away from zero) |
+| `/`        | money                  | decimal                 | money          | Division, rounded to the nearest cent (half away from zero) |
 | `/`        | money                  | money                   | decimal        | Rational division               |
 | `round of` | money                  |                         | money          | Round to nearest unit           |
 | `money of` | integer, decimal       |                         | money          | Casting (round to nearest cent) |
+
+The operands of `*` may be given in either order (`3 * $10`, `10% * $600`).
+For example, `$0.05 * 50% = $0.03`, `-$0.05 * 50% = -$0.03` and `$10 / 3 = $3.33`.
 
 See also the [`Money` module of the standard library](./5-7-standard-library.md#module-money) for
 more operations.
@@ -212,11 +220,11 @@ Casting between base types is explicit; the syntax is `<name of desired type> of
 
 | Type of argument | Type of result | Semantic                   |
 |------------------|----------------|----------------------------|
-| decimal          | integer        | Truncation                 |
+| decimal          | integer        | Truncation towards zero    |
 | integer          | decimal        | Value conserved            |
 | decimal          | money          | Round to nearest cent      |
 | money            | decimal        | Value conserved            |
-| money            | integer        | Truncation to nearest unit |
+| money            | integer        | Round to nearest unit (half away from zero) |
 | integer          | money          | Value conserved            |
 
 ## User-declared types
