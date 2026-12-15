@@ -29,6 +29,7 @@ on which part of the Catala tooling.
 | `#[description = "..."]`                | Anything                  |             |                | ✅             |             |
 | `#[error.message = "..."]`              | `impossible`, `assertion` | ✅          | ✅             |                |             |
 | `#[debug.print = "..."]`                | Any expression            | ✅          |                |                |             |
+| `#[trace.check = (path = v)]`           | `assertion`               | ✅          |                |                |             |
 | `#[implicit_position_argument]`         | Function declarations     | ✅          | ✅             |                |             |
 | `#[json = "..."]`                       | External expression       | ✅          | ✅             |                |             |
 | `#[testcase.testui]`                    | Test scope declaration    |             |                | ✅             |             |
@@ -130,6 +131,52 @@ Note that, in some cases, due to how the compiler works, debug prints could
 appear duplicated or not at all, especially if optimisations are enabled (with
 the `-O` flag). If that happens, try to move the attribute to the root of the
 definition.
+
+### `#[trace.check]`
+
+The `#[trace.check = (path = value)]` attribute declares a check on the
+execution trace: it checks the value of a variable recorded in the trace,
+including internal variables of sub-scopes, which are otherwise out of reach.
+It is placed above the `assertion` keyword.
+
+The path starts from a variable of the current scope. To go inside a
+sub-scope call, write the name of the called scope (capitalized) followed by a
+variable of that scope. For a variable with [states](./2-4-states-dynamic.md),
+write `variable/state`. The expected value must be a constant.
+
+```catala-code-en
+declaration scope State:
+  input n content integer
+  internal factor content integer
+  output st content integer
+    state first
+    state second
+    state third
+
+scope State:
+  definition factor equals 10
+  definition st state first equals n
+  definition st state second equals st * factor
+  definition st state third equals st + 2
+
+#[test]
+declaration scope TestState:
+  output s scope State
+
+scope TestState:
+  definition s.n equals 4
+  # 'factor' is internal to 'State': only the trace can check it
+  #[trace.check = (s.State.factor = 10)]
+  #[trace.check = (s.State.st/first = 4)]
+  #[trace.check = (s.State.st/second = 40)]
+  assertion (s.st = 42)
+```
+
+These checks only run with `catala interpret --trace-checks`, or with
+[`trace_checks = true`](./6-1-clerk-toml.md#trace_checks) in `clerk.toml` for
+`clerk test`. A failed check is reported as an error, with the expected value,
+the value found in the trace (or `Missing` if the variable is not found) and
+the place where it was computed.
 
 ### `#[implicit_position_argument]`
 
