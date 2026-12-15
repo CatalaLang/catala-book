@@ -22,6 +22,7 @@ Un exemple de configuration `clerk.toml` est disponible dans la [section
   - [`default_targets`](#default_targets) -- Les cibles par défaut à construire.
   - [`catala_opts`](#catala_opts) -- Surcharge des options Catala.
   - [`catala_exe`](#catala_exe) -- Surcharge du chemin du binaire Catala.
+  - [`trace_checks`](#trace_checks) -- Vérification des attributs `#[trace.check]` pendant les tests.
 - `[[target]]` -- Multi-table qui définit une cible de projet.
   - [`name`](#name) -- Nom de la cible (*Requis*).
   - [`modules`](#modules) -- Modules liés à la cible (*Requis*).
@@ -96,6 +97,34 @@ Surcharge quel compilateur Catala sera utilisé pour construire les fichiers
 sources.
 
 Exemple : `catala_exe = "chemin/vers/catala_personnalise.exe"`
+
+#### trace_checks
+
+Active, lors de `clerk test`, les vérifications déclarées avec l'attribut
+[`#[trace.check]`](./5-8-1-attributes.md#tracecheck). Ces vérifications
+comparent les valeurs enregistrées dans la trace d'exécution (y compris les
+variables internes des sous-champs d'application) à des valeurs attendues.
+
+Exemple : `trace_checks = true`
+
+Avec `true`, `clerk test` compile les modules avec l'instrumentation de trace
+et passe l'option `--trace-checks` à `catala interpret` pour les fichiers qui
+contiennent des attributs `#[trace.check]`. Si une valeur ne correspond pas, le
+test échoue.
+
+Avec `false`, les vérifications sont ignorées.
+
+Si l'option n'est pas définie et qu'un fichier contient des attributs
+`#[trace.check]`, `clerk` ignore les vérifications et affiche un
+avertissement. Pour le faire taire, donnez explicitement une valeur à l'option
+(`true` ou `false`).
+
+En dehors de `clerk`, activez les vérifications avec
+`catala interpret --trace-checks`. Elles ne sont pas prises en charge avec
+`--lcalc` : l'option est alors désactivée avec un avertissement. Avec
+`--whole-program`, les valeurs calculées dans d'autres modules proviennent du
+code interprété et non des modules compilés : les vérifications peuvent alors
+donner des résultats différents.
 
 ### Options `[[target]]`
 

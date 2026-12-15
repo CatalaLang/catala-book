@@ -22,13 +22,14 @@ Le compilateur Catala reconnaît un certain nombre d'attributs prédéfinis, ils
 sont tous listés ci-dessous. Le tableau récapitule les effets de chaque
 attribut prédéfini sur les différentes parties de l'outillage de Catala :
 
-| Attribut                                | Attacéà   o               | Interprète  | Code généré    | Éditeur de cas de test | JSON Schema |
+| Attribut                                | Attaché à                 | Interprète  | Code généré    | Éditeur de cas de test | JSON Schema |
 |-----------------------------------------|---------------------------|:-----------:|:--------------:|:----------------------:|:-----------:|
 | `#[test]`                               | Scope declarations        | ✅          | ✅             | ✅                     |             |
 | `#[doc = "..."]` or `##`                | Anything                  |             | ✅             |                        | ✅          |
 | `#[description = "..."]`                | Anything                  |             |                | ✅                     |             |
 | `#[error.message = "..."]`              | `impossible`, `assertion` | ✅          | ✅             |                        |             |
 | `#[debug.print = "..."]`                | Any expression            | ✅          |                |                        |             |
+| `#[trace.check = (chemin = v)]`         | `assertion`               | ✅          |                |                        |             |
 | `#[implicit_position_argument]`         | Function declarations     | ✅          | ✅             |                        |             |
 | `#[json = "..."]`                       | External expression       | ✅          | ✅             |                        |             |
 | `#[testcase.testui]`                    | Test scope declaration    |             |                | ✅                     |             |
@@ -138,6 +139,53 @@ qu'ils soient dupliqués ou disparaissent, suivant l'élément où ils apparaiss
 et la présence du flag d'optimisation (`-O`). En cas de souci de ce type, il est
 conseiller de déplacer l'attribut à la racine de la définition d'une variable
 plutôt que sur un élément intermédiaire.
+
+### `#[trace.check]`
+
+L'attribut `#[trace.check = (chemin = valeur)]` déclare une vérification sur la
+trace d'exécution : il vérifie la valeur d'une variable enregistrée dans la
+trace, y compris les variables internes des sous-champs d'application,
+inaccessibles autrement. Il se place au-dessus du mot-clef `assertion`.
+
+Le chemin part d'une variable du champ d'application courant. Pour entrer dans
+l'appel d'un sous-champ d'application, écrivez le nom du champ d'application
+appelé (avec sa majuscule) suivi d'une variable de ce champ d'application. Pour
+une variable à [états](./2-4-states-dynamic.md), écrivez `variable/état`. La
+valeur attendue doit être une constante.
+
+```catala-code-fr
+déclaration champ d'application Calcul:
+  entrée n contenu entier
+  interne facteur contenu entier
+  résultat montant contenu entier
+    état premier
+    état deuxième
+    état troisième
+
+champ d'application Calcul:
+  définition facteur égal à 10
+  définition montant état premier égal à n
+  définition montant état deuxième égal à montant * facteur
+  définition montant état troisième égal à montant + 2
+
+#[test]
+déclaration champ d'application TestCalcul:
+  résultat c champ d'application Calcul
+
+champ d'application TestCalcul:
+  définition c.n égal à 4
+  # 'facteur' est interne à 'Calcul' : seule la trace permet de le vérifier
+  #[trace.check = (c.Calcul.facteur = 10)]
+  #[trace.check = (c.Calcul.montant/premier = 4)]
+  #[trace.check = (c.Calcul.montant/deuxième = 40)]
+  assertion (c.montant = 42)
+```
+
+Ces vérifications ne s'exécutent qu'avec `catala interpret --trace-checks`, ou
+avec [`trace_checks = true`](./6-1-clerk-toml.md#trace_checks) dans
+`clerk.toml` pour `clerk test`. Une vérification qui échoue est signalée comme
+une erreur, avec la valeur attendue, la valeur trouvée dans la trace (ou
+`Missing` si la variable est introuvable) et l'endroit où elle a été calculée.
 
 ### `#[implicit_position_argument]`
 

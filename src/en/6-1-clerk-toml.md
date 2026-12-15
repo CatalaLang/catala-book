@@ -22,6 +22,7 @@ An `clerk.toml` configuration example is available in [section
   - [`default_targets`](#default_targets) -- The default targets to build.
   - [`catala_opts`](#catala_opts) -- Catala options override.
   - [`catala_exe`](#catala_exe) -- Catala binary path override.
+  - [`trace_checks`](#trace_checks) -- Check `#[trace.check]` attributes when testing.
 - [`[[target]]`](#target-options) -- Multi-table that defines a project's target.
   - [`name`](#name-1) -- Name of the target (*Required*).
   - [`modules`](#modules) -- Modules linked to the target (*Required*).
@@ -95,6 +96,32 @@ Override which Catala compiler will be used to build source
 files.
 
 Example: `catala_exe = "path/to/custom_catala.exe"`
+
+#### trace_checks
+
+Enables the checks declared with the
+[`#[trace.check]`](./5-8-1-attributes.md#tracecheck) attribute when running
+`clerk test`. These checks compare the values recorded in the execution trace
+(including internal variables of sub-scopes) with expected values.
+
+Example: `trace_checks = true`
+
+When set to `true`, `clerk test` compiles the modules with trace
+instrumentation and passes the `--trace-checks` option to `catala interpret`
+for the files that contain `#[trace.check]` attributes. A check that does not
+match makes the test fail.
+
+When set to `false`, the checks are ignored.
+
+If the option is not set and a file contains `#[trace.check]` attributes,
+`clerk` ignores the checks and prints a warning. Set the option explicitly
+(`true` or `false`) to silence it.
+
+Outside of `clerk`, enable the checks with `catala interpret --trace-checks`.
+The checks are not supported with `--lcalc`: the option is then disabled with a
+warning. With `--whole-program`, values computed in other modules come from
+interpreted code instead of compiled modules, so the checks may give different
+results.
 
 ### `[[target]]` options
 
